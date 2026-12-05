@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Product;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -12,7 +11,7 @@ class OrderController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Order::with(['user', 'products']);
+        $query = Order::with(['products']);
 
         if ($request->filled('date_from')) {
             $query->whereDate('order_date', '>=', $request->date_from);
@@ -20,12 +19,6 @@ class OrderController extends Controller
 
         if ($request->filled('date_to')) {
             $query->whereDate('order_date', '<=', $request->date_to);
-        }
-
-        if ($request->filled('user')) {
-            $query->whereHas('user', function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->user . '%');
-            });
         }
 
         foreach (['subtotal', 'taxes', 'total'] as $field) {
@@ -55,11 +48,9 @@ class OrderController extends Controller
 
     public function create()
     {
-        $users = User::orderBy('name')->get();
         $products = $this->productOptions();
 
         return view('orders.create', [
-            'users' => $users,
             'products' => $products,
             'order' => null,
             'initialItems' => [['product_id' => '', 'quantity' => 1]],
@@ -76,7 +67,6 @@ class OrderController extends Controller
             $total = round($subtotal + $taxes, 2);
 
             $order = Order::create([
-                'user_id' => $validated['user_id'],
                 'order_date' => $validated['order_date'],
                 'subtotal' => $subtotal,
                 'taxes' => $taxes,
@@ -97,7 +87,6 @@ class OrderController extends Controller
     {
         $order->load('products');
 
-        $users = User::orderBy('name')->get();
         $products = $this->productOptions();
 
         $initialItems = $order->products->map(function ($product) {
@@ -111,7 +100,7 @@ class OrderController extends Controller
             $initialItems = [['product_id' => '', 'quantity' => 1]];
         }
 
-        return view('orders.edit', compact('order', 'users', 'products', 'initialItems'));
+        return view('orders.edit', compact('order', 'products', 'initialItems'));
     }
 
     public function update(Request $request, Order $order)
@@ -124,7 +113,6 @@ class OrderController extends Controller
             $total = round($subtotal + $taxes, 2);
 
             $order->update([
-                'user_id' => $validated['user_id'],
                 'order_date' => $validated['order_date'],
                 'subtotal' => $subtotal,
                 'taxes' => $taxes,
@@ -165,7 +153,6 @@ class OrderController extends Controller
     private function validateOrder(Request $request): array
     {
         return $request->validate([
-            'user_id' => ['required', 'exists:users,id'],
             'order_date' => ['required', 'date'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'exists:products,id'],

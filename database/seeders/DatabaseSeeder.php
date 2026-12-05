@@ -14,11 +14,6 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Admin User', 'password' => 'password']
         );
 
-        User::firstOrCreate(
-            ['email' => 'colleen@example.com'],
-            ['name' => 'Colleen Logan', 'password' => 'password']
-        );
-
         $this->call([
             CountrySeeder::class,
             CategorySeeder::class,

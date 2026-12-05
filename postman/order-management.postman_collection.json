@@ -442,7 +442,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{base_url}}/api/orders?date_from=&date_to=&user=&subtotal_from=&subtotal_to=&taxes_from=&taxes_to=&total_from=&total_to=&sort_by=order_date&sort_dir=desc"
+            "url": "{{base_url}}/api/orders?date_from=&date_to=&subtotal_from=&subtotal_to=&taxes_from=&taxes_to=&total_from=&total_to=&sort_by=order_date&sort_dir=desc"
           }
         },
         {
@@ -457,7 +457,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"user_id\": 2,\n  \"order_date\": \"2025-01-04 00:00:00\",\n  \"items\": [\n    { \"product_id\": 1, \"quantity\": 2 },\n    { \"product_id\": 2, \"quantity\": 1 }\n  ]\n}",
+              "raw": "{\n  \"order_date\": \"2025-01-04 00:00:00\",\n  \"items\": [\n    { \"product_id\": 1, \"quantity\": 2 },\n    { \"product_id\": 2, \"quantity\": 1 }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -492,7 +492,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"user_id\": 2,\n  \"order_date\": \"2025-01-05 00:00:00\",\n  \"items\": [\n    { \"product_id\": 1, \"quantity\": 3 }\n  ]\n}",
+              "raw": "{\n  \"order_date\": \"2025-01-05 00:00:00\",\n  \"items\": [\n    { \"product_id\": 1, \"quantity\": 3 }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -541,3 +541,4 @@
     }
   ]
 }
+

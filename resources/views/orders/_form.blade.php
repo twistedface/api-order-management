@@ -1,7 +1,6 @@
 @php
     $isEdit = isset($order) && $order;
     $formItems = old('items', $initialItems);
-    $selectedUser = old('user_id', $isEdit ? $order->user_id : '');
     $selectedDate = old('order_date', $isEdit ? $order->order_date->format('Y-m-d\TH:i') : now()->format('Y-m-d\TH:i'));
 @endphp
 
@@ -11,26 +10,11 @@
         @method($method)
     @endif
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-            <x-input-label for="user_id" :value="__('Customer')" />
-            <select id="user_id" name="user_id" class="mt-1 block w-full rounded-md border-gray-300" required>
-                <option value="">Select a customer</option>
-                @foreach ($users as $user)
-                    <option value="{{ $user->id }}" @selected((string) $selectedUser === (string) $user->id)>
-                        {{ $user->name }} ({{ $user->email }})
-                    </option>
-                @endforeach
-            </select>
-            <x-input-error :messages="$errors->get('user_id')" class="mt-2" />
-        </div>
-
-        <div>
-            <x-input-label for="order_date" :value="__('Order date')" />
-            <x-text-input id="order_date" name="order_date" type="datetime-local" class="mt-1 block w-full"
-                          :value="$selectedDate" required />
-            <x-input-error :messages="$errors->get('order_date')" class="mt-2" />
-        </div>
+    <div class="max-w-sm">
+        <x-input-label for="order_date" :value="__('Order date')" />
+        <x-text-input id="order_date" name="order_date" type="datetime-local" class="mt-1 block w-full"
+                      :value="$selectedDate" required />
+        <x-input-error :messages="$errors->get('order_date')" class="mt-2" />
     </div>
 
     <div x-data="{
@@ -142,19 +126,3 @@
         <x-primary-button>{{ $isEdit ? __('Save') : __('Create') }}</x-primary-button>
     </div>
 </form>
-
-@push('styles')
-    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.min.css" rel="stylesheet">
-@endpush
-
-@push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            new TomSelect('#user_id', {
-                create: false,
-                sortField: { field: 'text', direction: 'asc' },
-            });
-        });
-    </script>
-@endpush

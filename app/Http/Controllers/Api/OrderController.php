@@ -12,9 +12,8 @@ class OrderController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Order::with(['user', 'products']);
+        $query = Order::with(['products']);
 
-        // Filter by date range
         if ($request->filled('date_from')) {
             $query->whereDate('order_date', '>=', $request->date_from);
         }
@@ -23,14 +22,6 @@ class OrderController extends Controller
             $query->whereDate('order_date', '<=', $request->date_to);
         }
 
-        // Filter by user name
-        if ($request->filled('user')) {
-            $query->whereHas('user', function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->user . '%');
-            });
-        }
-
-        // Filter by subtotal range
         if ($request->filled('subtotal_from')) {
             $query->where('subtotal', '>=', $request->subtotal_from);
         }
@@ -38,7 +29,6 @@ class OrderController extends Controller
             $query->where('subtotal', '<=', $request->subtotal_to);
         }
 
-        // Filter by taxes range
         if ($request->filled('taxes_from')) {
             $query->where('taxes', '>=', $request->taxes_from);
         }
@@ -46,7 +36,6 @@ class OrderController extends Controller
             $query->where('taxes', '<=', $request->taxes_to);
         }
 
-        // Filter by total range
         if ($request->filled('total_from')) {
             $query->where('total', '>=', $request->total_from);
         }
@@ -54,7 +43,6 @@ class OrderController extends Controller
             $query->where('total', '<=', $request->total_to);
         }
 
-        // Sorting
         $sortBy = $request->get('sort_by', 'order_date');
         $sortDir = $request->get('sort_dir', 'desc');
         $allowedSorts = ['order_date', 'subtotal', 'taxes', 'total'];
@@ -73,7 +61,6 @@ class OrderController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'user_id' => ['required', 'exists:users,id'],
             'order_date' => ['required', 'date'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'exists:products,id'],
@@ -99,7 +86,6 @@ class OrderController extends Controller
             $total = round($subtotal + $taxes, 2);
 
             $order = Order::create([
-                'user_id' => $validated['user_id'],
                 'order_date' => $validated['order_date'],
                 'subtotal' => $subtotal,
                 'taxes' => $taxes,
@@ -111,7 +97,7 @@ class OrderController extends Controller
             return $order;
         });
 
-        $order->load(['user', 'products']);
+        $order->load(['products']);
 
         return response()->json([
             'message' => 'Order created successfully.',
@@ -121,7 +107,7 @@ class OrderController extends Controller
 
     public function show(Order $order)
     {
-        $order->load(['user', 'products']);
+        $order->load(['products']);
 
         return response()->json($order);
     }
@@ -129,7 +115,6 @@ class OrderController extends Controller
     public function update(Request $request, Order $order)
     {
         $validated = $request->validate([
-            'user_id' => ['required', 'exists:users,id'],
             'order_date' => ['required', 'date'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'exists:products,id'],
@@ -155,7 +140,6 @@ class OrderController extends Controller
             $total = round($subtotal + $taxes, 2);
 
             $order->update([
-                'user_id' => $validated['user_id'],
                 'order_date' => $validated['order_date'],
                 'subtotal' => $subtotal,
                 'taxes' => $taxes,
@@ -167,7 +151,7 @@ class OrderController extends Controller
             return $order;
         });
 
-        $order->load(['user', 'products']);
+        $order->load(['products']);
 
         return response()->json([
             'message' => 'Order updated successfully.',

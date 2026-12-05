@@ -6,7 +6,6 @@ use App\Models\Category;
 use App\Models\Country;
 use App\Models\Order;
 use App\Models\Product;
-use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
@@ -14,20 +13,6 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
-        $customers = [
-            ['name' => 'Colleen Logan', 'email' => 'colleen@example.com'],
-            ['name' => 'John Doe', 'email' => 'john@example.com'],
-            ['name' => 'Sarah Smith', 'email' => 'sarah@example.com'],
-            ['name' => 'Michael Brown', 'email' => 'michael@example.com'],
-        ];
-
-        foreach ($customers as $customer) {
-            User::firstOrCreate(
-                ['email' => $customer['email']],
-                ['name' => $customer['name'], 'password' => 'password']
-            );
-        }
-
         $categories = Category::pluck('id', 'slug');
         $countries = Country::pluck('id', 'name');
 
@@ -117,10 +102,9 @@ class DemoSeeder extends Seeder
             return;
         }
 
-        $customerIds = User::whereIn('email', collect($customers)->pluck('email'))->pluck('id')->all();
         $allProducts = Product::all();
 
-        if (empty($customerIds) || $allProducts->isEmpty()) {
+        if ($allProducts->isEmpty()) {
             return;
         }
 
@@ -147,7 +131,6 @@ class DemoSeeder extends Seeder
             $total = round($subtotal + $taxes, 2);
 
             $order = Order::create([
-                'user_id' => $customerIds[$day % count($customerIds)],
                 'order_date' => $orderDate,
                 'subtotal' => $subtotal,
                 'taxes' => $taxes,

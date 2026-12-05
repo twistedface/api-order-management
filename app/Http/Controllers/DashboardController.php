@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Product;
-use App\Models\User;
 use Carbon\Carbon;
 
 class DashboardController extends Controller
@@ -43,7 +42,6 @@ class DashboardController extends Controller
             'totalRevenue' => Order::sum('total'),
             'totalOrders' => Order::count(),
             'totalProducts' => Product::count(),
-            'totalCustomers' => User::count(),
         ]);
     }
 }

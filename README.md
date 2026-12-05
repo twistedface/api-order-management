@@ -1,6 +1,6 @@
 # Order Management
 
-A beginner-friendly Laravel application for managing categories, products, customers, and orders.
+A beginner-friendly Laravel application for managing categories, products, and orders.
 It includes both a **web interface** (Blade + Breeze) and a **JSON API** that you can test with Postman.
 
 > The GitHub repository is named `api-order-management`, but the project itself is a Laravel web app with an API layer.
@@ -26,12 +26,12 @@ It includes both a **web interface** (Blade + Breeze) and a **JSON API** that yo
   - rich-text description (Quill)
   - searchable country select and multi-select categories (Tom Select)
 - Orders page
-  - filter by date range, customer, subtotal, taxes, and total ranges
+  - filter by date range, subtotal, taxes, and total ranges
   - sort by order date, subtotal, taxes, and total
   - select rows and bulk delete
   - per-row edit and delete
 - Order create/edit
-  - searchable customer select
+  - order date
   - dynamic order lines with product + quantity
   - live subtotal, taxes (21%), and total
   - totals are recalculated on the server when the order is saved
@@ -81,16 +81,15 @@ It includes both a **web interface** (Blade + Breeze) and a **JSON API** that yo
 
 > If you change CSS/JS later, run `npm run dev` while developing or `npm run build` before serving.
 
-## Sample logins
+## Sample login
 
 After `php artisan migrate --seed`:
 
 | Role | Email | Password |
 | --- | --- | --- |
 | Admin | `admin@example.com` | `password` |
-| Customer | `colleen@example.com` | `password` |
 
-You can also register a new account from the register page.
+You can also register a new admin account from the register page.
 
 ## Using the API with Postman
 
@@ -141,7 +140,6 @@ Accept: application/json
 
 ```json
 {
-  "user_id": 2,
   "order_date": "2025-01-04 00:00:00",
   "items": [
     { "product_id": 1, "quantity": 2 },
@@ -156,7 +154,7 @@ The API calculates `subtotal`, `taxes` (21%), and `total` automatically.
 
 - Category: name and slug are required; slug must be unique.
 - Product: name, price, and country are required; price must be numeric.
-- Order: customer, date, and at least one line are required; quantity must be at least 1.
+- Order: order date and at least one line are required; quantity must be at least 1.
 - Registration: `Password::defaults()` rules are used.
 
 ## Project structure (main files)
@@ -172,6 +170,7 @@ The API calculates `subtotal`, `taxes` (21%), and `total` automatically.
 
 ## Notes
 
+- This is an admin-focused order management app: the logged-in admin manages categories, products, and orders.
 - Totals are always recalculated on the server when an order is saved.
 - Products and orders use soft deletes.
 - The default database is SQLite, so there is no separate database server to install.

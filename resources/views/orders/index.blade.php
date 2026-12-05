@@ -55,10 +55,17 @@
                                    class="w-full rounded-md border-gray-300 text-sm">
                         </div>
 
-                        <div>
-                            <label class="block text-xs font-medium text-gray-500 mb-1">Customer</label>
-                            <input type="text" name="user" value="{{ request('user') }}" placeholder="Search by name"
-                                   class="w-full rounded-md border-gray-300 text-sm">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 mb-1">Subtotal from</label>
+                                <input type="number" step="0.01" name="subtotal_from" value="{{ request('subtotal_from') }}" placeholder="0.00"
+                                       class="w-full rounded-md border-gray-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 mb-1">Subtotal to</label>
+                                <input type="number" step="0.01" name="subtotal_to" value="{{ request('subtotal_to') }}" placeholder="0.00"
+                                       class="w-full rounded-md border-gray-300 text-sm">
+                            </div>
                         </div>
 
                         <div class="flex items-end gap-2">
@@ -70,24 +77,29 @@
                         </div>
 
                         <div class="grid grid-cols-2 gap-2">
-                            <input type="number" step="0.01" name="subtotal_from" value="{{ request('subtotal_from') }}" placeholder="Subtotal from"
-                                   class="rounded-md border-gray-300 text-sm">
-                            <input type="number" step="0.01" name="subtotal_to" value="{{ request('subtotal_to') }}" placeholder="Subtotal to"
-                                   class="rounded-md border-gray-300 text-sm">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 mb-1">Taxes from</label>
+                                <input type="number" step="0.01" name="taxes_from" value="{{ request('taxes_from') }}" placeholder="0.00"
+                                       class="w-full rounded-md border-gray-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 mb-1">Taxes to</label>
+                                <input type="number" step="0.01" name="taxes_to" value="{{ request('taxes_to') }}" placeholder="0.00"
+                                       class="w-full rounded-md border-gray-300 text-sm">
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-2">
-                            <input type="number" step="0.01" name="taxes_from" value="{{ request('taxes_from') }}" placeholder="Taxes from"
-                                   class="rounded-md border-gray-300 text-sm">
-                            <input type="number" step="0.01" name="taxes_to" value="{{ request('taxes_to') }}" placeholder="Taxes to"
-                                   class="rounded-md border-gray-300 text-sm">
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2">
-                            <input type="number" step="0.01" name="total_from" value="{{ request('total_from') }}" placeholder="Total from"
-                                   class="rounded-md border-gray-300 text-sm">
-                            <input type="number" step="0.01" name="total_to" value="{{ request('total_to') }}" placeholder="Total to"
-                                   class="rounded-md border-gray-300 text-sm">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 mb-1">Total from</label>
+                                <input type="number" step="0.01" name="total_from" value="{{ request('total_from') }}" placeholder="0.00"
+                                       class="w-full rounded-md border-gray-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 mb-1">Total to</label>
+                                <input type="number" step="0.01" name="total_to" value="{{ request('total_to') }}" placeholder="0.00"
+                                       class="w-full rounded-md border-gray-300 text-sm">
+                            </div>
                         </div>
                     </form>
 
@@ -117,7 +129,6 @@
                                                 Order date @if ($sortBy === 'order_date') ({{ $sortDir }}) @endif
                                             </a>
                                         </th>
-                                        <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">User</th>
                                         <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Products</th>
                                         <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">
                                             <a href="{{ $sortLink('subtotal') }}" class="hover:text-gray-900">
@@ -147,7 +158,6 @@
                                             <td class="px-3 py-3 text-sm text-gray-900">
                                                 {{ $order->order_date->format('Y-m-d H:i:s') }}
                                             </td>
-                                            <td class="px-3 py-3 text-sm text-gray-600">{{ $order->user?->name }}</td>
                                             <td class="px-3 py-3">
                                                 <div class="flex flex-wrap gap-1">
                                                     @forelse ($order->products as $product)
@@ -173,7 +183,7 @@
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="8" class="px-3 py-6 text-center text-sm text-gray-500">
+                                            <td colspan="7" class="px-3 py-6 text-center text-sm text-gray-500">
                                                 No orders found.
                                             </td>
                                         </tr>

@@ -150,7 +150,6 @@ class PagesSmokeTest extends TestCase
         $this->actingAs($user)->get('/orders/create')->assertOk();
 
         $order = Order::create([
-            'user_id' => $user->id,
             'order_date' => '2025-01-04 10:00:00',
             'subtotal' => 10.00,
             'taxes' => 2.10,
@@ -164,7 +163,6 @@ class PagesSmokeTest extends TestCase
     public function test_order_can_be_created_and_totals_are_calculated(): void
     {
         $admin = User::factory()->create();
-        $customer = User::factory()->create(['name' => 'Jane Customer']);
         $country = Country::create(['name' => 'France', 'short_code' => 'FR']);
 
         $productA = Product::create([
@@ -180,7 +178,6 @@ class PagesSmokeTest extends TestCase
         ]);
 
         $response = $this->actingAs($admin)->post('/orders', [
-            'user_id' => $customer->id,
             'order_date' => '2025-01-04 10:00:00',
             'items' => [
                 ['product_id' => $productA->id, 'quantity' => 2],
