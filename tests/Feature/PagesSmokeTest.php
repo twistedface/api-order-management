@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Country;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -116,5 +117,80 @@ class PagesSmokeTest extends TestCase
 
             $response->assertOk();
         }
+    }
+
+    public function test_orders_page_renders(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/orders');
+
+        $response->assertOk();
+    }
+
+    public function test_order_create_and_edit_pages_render(): void
+    {
+        $user = User::factory()->create();
+        $country = Country::create(['name' => 'France', 'short_code' => 'FR']);
+        $product = Product::create([
+            'name' => 'Product A',
+            'price' => 10.00,
+            'country_id' => $country->id,
+        ]);
+
+        $this->actingAs($user)->get('/orders/create')->assertOk();
+
+        $order = Order::create([
+            'user_id' => $user->id,
+            'order_date' => '2025-01-04 10:00:00',
+            'subtotal' => 10.00,
+            'taxes' => 2.10,
+            'total' => 12.10,
+        ]);
+        $order->products()->attach($product->id, ['quantity' => 1, 'price' => 10.00]);
+
+        $this->actingAs($user)->get('/orders/' . $order->id . '/edit')->assertOk();
+    }
+
+    public function test_order_can_be_created_and_totals_are_calculated(): void
+    {
+        $admin = User::factory()->create();
+        $customer = User::factory()->create(['name' => 'Jane Customer']);
+        $country = Country::create(['name' => 'France', 'short_code' => 'FR']);
+
+        $productA = Product::create([
+            'name' => 'Product A',
+            'price' => 10.00,
+            'country_id' => $country->id,
+        ]);
+
+        $productB = Product::create([
+            'name' => 'Product B',
+            'price' => 5.00,
+            'country_id' => $country->id,
+        ]);
+
+        $response = $this->actingAs($admin)->post('/orders', [
+            'user_id' => $customer->id,
+            'order_date' => '2025-01-04 10:00:00',
+            'items' => [
+                ['product_id' => $productA->id, 'quantity' => 2],
+                ['product_id' => $productB->id, 'quantity' => 1],
+            ],
+        ]);
+
+        $response->assertRedirect('/orders');
+
+        $order = Order::first();
+
+        $this->assertNotNull($order);
+        $this->assertEquals(25.00, (float) $order->subtotal);
+        $this->assertEquals(5.25, (float) $order->taxes);
+        $this->assertEquals(30.25, (float) $order->total);
+        $this->assertDatabaseHas('order_product', [
+            'order_id' => $order->id,
+            'product_id' => $productA->id,
+            'quantity' => 2,
+        ]);
     }
 }
