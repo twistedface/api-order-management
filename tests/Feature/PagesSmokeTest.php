@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\Country;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -48,5 +50,71 @@ class PagesSmokeTest extends TestCase
 
         $response->assertRedirect('/categories');
         $this->assertDatabaseHas('categories', ['slug' => 'books']);
+    }
+
+    public function test_products_page_renders_and_can_be_filtered(): void
+    {
+        $user = User::factory()->create();
+        $country = Country::create(['name' => 'France', 'short_code' => 'FR']);
+        $category = Category::create([
+            'name' => 'Electronics',
+            'slug' => 'electronics',
+            'is_active' => true,
+            'position' => 1,
+        ]);
+
+        $product = Product::create([
+            'name' => 'Laptop',
+            'description' => '<p>Nice laptop</p>',
+            'price' => 999.99,
+            'country_id' => $country->id,
+        ]);
+        $product->categories()->sync([$category->id]);
+
+        $response = $this->actingAs($user)->get('/products?search=Laptop&category_id=' . $category->id);
+
+        $response->assertOk();
+        $response->assertSee('Laptop');
+    }
+
+    public function test_product_can_be_created(): void
+    {
+        $user = User::factory()->create();
+        $country = Country::create(['name' => 'France', 'short_code' => 'FR']);
+        $category = Category::create([
+            'name' => 'Electronics',
+            'slug' => 'electronics',
+            'is_active' => true,
+            'position' => 1,
+        ]);
+
+        $response = $this->actingAs($user)->post('/products', [
+            'name' => 'Phone',
+            'description' => '<p>A phone</p>',
+            'price' => 499.50,
+            'country_id' => $country->id,
+            'category_ids' => [$category->id],
+        ]);
+
+        $response->assertRedirect('/products');
+        $this->assertDatabaseHas('products', ['name' => 'Phone']);
+        $this->assertDatabaseHas('category_product', ['category_id' => $category->id]);
+    }
+
+    public function test_products_can_be_exported(): void
+    {
+        $user = User::factory()->create();
+        $country = Country::create(['name' => 'France', 'short_code' => 'FR']);
+        Product::create([
+            'name' => 'Laptop',
+            'price' => 999.99,
+            'country_id' => $country->id,
+        ]);
+
+        foreach (['csv', 'xlsx', 'pdf'] as $format) {
+            $response = $this->actingAs($user)->get('/products/export?format=' . $format);
+
+            $response->assertOk();
+        }
     }
 }
