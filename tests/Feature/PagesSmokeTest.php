@@ -14,6 +14,15 @@ class PagesSmokeTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_register_page_renders_with_password_tools(): void
+    {
+        $response = $this->get('/register');
+
+        $response->assertOk();
+        $response->assertSee('Generate');
+        $response->assertSee('Confirm Password');
+    }
+
     public function test_dashboard_page_renders_for_authenticated_user(): void
     {
         $user = User::factory()->create();
