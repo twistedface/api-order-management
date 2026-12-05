@@ -1,58 +1,202 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Order Management API (Laravel)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A simple Laravel API for managing categories, products, orders, and customers.  
+This project is built as a beginner-friendly backend and is meant to be tested with Postman.
 
-## About Laravel
+> Note: The repository is named `api-order-management` to match the API focus of the project.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Authentication with Laravel Sanctum (register, login, logout, current user)
+- Category CRUD (name, slug, active toggle, reorder positions)
+- Country list endpoint (used by products)
+- Product CRUD with:
+  - search by name
+  - filter by category, country, and price range
+  - sorting by name, country, and price
+  - bulk delete
+  - export (CSV / XLSX as CSV / PDF as printable HTML by default)
+- Order CRUD with:
+  - customer (user) and order date
+  - order lines (product + quantity)
+  - server-side subtotal, taxes (21%), and total calculation
+  - filters (date range, user, subtotal/taxes/total ranges)
+  - sorting
+  - bulk delete
+- Dashboard revenue endpoint for the last 7 days
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech Stack
 
-## Learning Laravel
+- PHP + Laravel
+- SQLite (default)
+- Laravel Sanctum for API token authentication
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Setup
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. Install dependencies:
+   ```bash
+   composer install
+   ```
+2. Copy the env file and generate the app key (if needed):
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+3. Run migrations and seeders:
+   ```bash
+   php artisan migrate --seed
+   ```
+4. Start the server:
+   ```bash
+   php artisan serve
+   ```
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+The API will be available at `http://127.0.0.1:8000`.
 
-## Agentic Development
+## Authentication (Postman)
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Use `Accept: application/json` for API requests.
 
-```bash
-composer require laravel/boost --dev
+### Register
+`POST /api/register`
 
-php artisan boost:install
+Body (JSON):
+```json
+{
+  "name": "Colleen Logan",
+  "email": "colleen@example.com",
+  "password": "password123",
+  "password_confirmation": "password123"
+}
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Login
+`POST /api/login`
 
-## Contributing
+Body (JSON):
+```json
+{
+  "email": "admin@example.com",
+  "password": "password"
+}
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The response includes a `token`. For protected routes, add this header in Postman:
 
-## Code of Conduct
+```
+Authorization: Bearer YOUR_TOKEN_HERE
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Logout
+`POST /api/logout` (auth required)
 
-## Security Vulnerabilities
+### Current user
+`GET /api/user` (auth required)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Main Endpoints (auth required)
 
-## License
+### Dashboard
+- `GET /api/dashboard/revenue` - revenue for the last 7 days
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Categories
+- `GET /api/categories`
+- `POST /api/categories`
+- `GET /api/categories/{id}`
+- `PUT /api/categories/{id}`
+- `DELETE /api/categories/{id}`
+- `PATCH /api/categories/{id}/toggle-active`
+- `POST /api/categories/reorder`
+
+Create category example:
+```json
+{
+  "name": "Electronics",
+  "slug": "electronics",
+  "is_active": true
+}
+```
+
+Reorder example:
+```json
+{
+  "categories": [
+    { "id": 1, "position": 1 },
+    { "id": 2, "position": 2 }
+  ]
+}
+```
+
+### Countries
+- `GET /api/countries`
+
+### Products
+- `GET /api/products`
+- `POST /api/products`
+- `GET /api/products/{id}`
+- `PUT /api/products/{id}`
+- `DELETE /api/products/{id}`
+- `POST /api/products/bulk-delete`
+- `GET /api/products/export?format=csv` (also supports `xlsx`, `pdf`)
+
+Product list filters/sorting (query params):
+- `search`, `category_id`, `country_id`, `price_from`, `price_to`
+- `sort_by` = `name|price|country`
+- `sort_dir` = `asc|desc`
+
+Create product example:
+```json
+{
+  "name": "Laptop",
+  "description": "<p>Simple laptop description</p>",
+  "price": 999.99,
+  "country_id": 1,
+  "category_ids": [1, 2]
+}
+```
+
+Bulk delete example:
+```json
+{
+  "ids": [1, 2, 3]
+}
+```
+
+### Orders
+- `GET /api/orders`
+- `POST /api/orders`
+- `GET /api/orders/{id}`
+- `PUT /api/orders/{id}`
+- `DELETE /api/orders/{id}`
+- `POST /api/orders/bulk-delete`
+
+Order list filters/sorting (query params):
+- `date_from`, `date_to`, `user`
+- `subtotal_from`, `subtotal_to`, `taxes_from`, `taxes_to`, `total_from`, `total_to`
+- `sort_by` = `order_date|subtotal|taxes|total`
+- `sort_dir` = `asc|desc`
+
+Create order example:
+```json
+{
+  "user_id": 2,
+  "order_date": "2025-01-04 00:00:00",
+  "items": [
+    { "product_id": 1, "quantity": 2 },
+    { "product_id": 2, "quantity": 1 }
+  ]
+}
+```
+
+The API calculates `subtotal`, `taxes` (21%), and `total` automatically on the server.
+
+## Seeded Data
+
+After `php artisan migrate --seed` you get:
+- Admin user: `admin@example.com` / `password`
+- Sample customer: `colleen@example.com` / `password`
+- Sample countries and categories
+
+## Notes
+
+- This is an API project (no Blade/Livewire UI). Use Postman to test the endpoints.
+- Validation follows the project requirements (required fields, unique category slug, numeric price, order must have at least one item with quantity >= 1).
