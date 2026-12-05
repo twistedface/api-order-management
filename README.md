@@ -1,181 +1,144 @@
-# Order Management API (Laravel)
+# Order Management
 
-A simple Laravel API for managing categories, products, orders, and customers.  
-This project is built as a beginner-friendly backend and is meant to be tested with Postman.
+A beginner-friendly Laravel application for managing categories, products, customers, and orders.
+It includes both a **web interface** (Blade + Breeze) and a **JSON API** that you can test with Postman.
 
-> Note: The repository is named `api-order-management` to match the API focus of the project.
+> The GitHub repository is named `api-order-management`, but the project itself is a Laravel web app with an API layer.
 
 ## Features
 
-- Authentication with Laravel Sanctum (register, login, logout, current user)
-- Category CRUD (name, slug, active toggle, reorder positions)
-- Country list endpoint (used by products)
-- Product CRUD with:
+### Web interface
+- Authentication pages (register, login, logout, profile)
+- Dashboard with summary cards and a revenue chart for the last 7 days
+- Categories page
+  - create/edit in a modal
+  - active on/off toggle
+  - drag-and-drop reordering
+  - delete
+- Products page
   - search by name
   - filter by category, country, and price range
-  - sorting by name, country, and price
-  - bulk delete
-  - export (CSV / XLSX as CSV / PDF as printable HTML by default)
-- Order CRUD with:
-  - customer (user) and order date
-  - order lines (product + quantity)
-  - server-side subtotal, taxes (21%), and total calculation
-  - filters (date range, user, subtotal/taxes/total ranges)
-  - sorting
-  - bulk delete
-- Dashboard revenue endpoint for the last 7 days
+  - sort by name, country, and price
+  - select rows and bulk delete
+  - per-row edit and delete
+  - export to CSV, XLSX, and PDF
+- Product create/edit
+  - rich-text description (Quill)
+  - searchable country select and multi-select categories (Tom Select)
+- Orders page
+  - filter by date range, customer, subtotal, taxes, and total ranges
+  - sort by order date, subtotal, taxes, and total
+  - select rows and bulk delete
+  - per-row edit and delete
+- Order create/edit
+  - searchable customer select
+  - dynamic order lines with product + quantity
+  - live subtotal, taxes (21%), and total
+  - totals are recalculated on the server when the order is saved
 
-## Tech Stack
+### API
+- Token authentication with Laravel Sanctum
+- CRUD endpoints for categories, products, and orders
+- Countries list endpoint
+- Product search/filter/sort, bulk delete, and exports
+- Order filters/sorting, bulk delete, and server-side totals
+- Dashboard revenue endpoint
+
+## Tech stack
 
 - PHP + Laravel
-- SQLite (default)
-- Laravel Sanctum for API token authentication
+- Blade + Breeze (Tailwind CSS, Alpine.js)
+- SQLite (default database)
+- Laravel Sanctum (API tokens)
+- Chart.js, SortableJS, Tom Select, Quill (loaded from CDN)
+- DomPDF + SimpleXLSXGen (exports)
 
 ## Setup
 
-1. Install dependencies:
+1. Install PHP dependencies:
    ```bash
    composer install
    ```
-2. Copy the env file and generate the app key (if needed):
+2. Create the environment file and app key (only if `.env` does not exist):
    ```bash
    cp .env.example .env
    php artisan key:generate
    ```
-3. Run migrations and seeders:
+3. Run migrations and seed the sample data:
    ```bash
    php artisan migrate --seed
    ```
-4. Start the server:
+4. Install and build the frontend assets:
+   ```bash
+   npm install
+   npm run build
+   ```
+5. Start the app:
    ```bash
    php artisan serve
    ```
+6. Open `http://127.0.0.1:8000` in your browser.
 
-The API will be available at `http://127.0.0.1:8000`.
+> If you change CSS/JS later, run `npm run dev` while developing or `npm run build` before serving.
 
-## Authentication (Postman)
+## Sample logins
 
-Use `Accept: application/json` for API requests.
+After `php artisan migrate --seed`:
 
-### Register
-`POST /api/register`
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@example.com` | `password` |
+| Customer | `colleen@example.com` | `password` |
 
-Body (JSON):
-```json
-{
-  "name": "Colleen Logan",
-  "email": "colleen@example.com",
-  "password": "password123",
-  "password_confirmation": "password123"
-}
-```
+You can also register a new account from the register page.
 
-### Login
-`POST /api/login`
+## Using the API with Postman
 
-Body (JSON):
-```json
-{
-  "email": "admin@example.com",
-  "password": "password"
-}
-```
+Import the collection from `postman/order-management.postman_collection.json`.
 
-The response includes a `token`. For protected routes, add this header in Postman:
+1. Set the `base_url` collection variable (default `http://127.0.0.1:8000`).
+2. Run **Auth → Login**. The collection automatically saves the returned token to the `token` variable.
+3. Use the other folders (Dashboard, Categories, Products, Orders) to test the CRUD endpoints.
+
+All protected requests use:
 
 ```
-Authorization: Bearer YOUR_TOKEN_HERE
+Authorization: Bearer {{token}}
+Accept: application/json
 ```
 
-### Logout
-`POST /api/logout` (auth required)
+### Main API endpoints
 
-### Current user
-`GET /api/user` (auth required)
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | `/api/register` | Register |
+| POST | `/api/login` | Login and get token |
+| POST | `/api/logout` | Logout (auth) |
+| GET | `/api/user` | Current user (auth) |
+| GET | `/api/dashboard/revenue` | Revenue for the last 7 days |
+| GET | `/api/categories` | List categories |
+| POST | `/api/categories` | Create category |
+| PUT | `/api/categories/{id}` | Update category |
+| DELETE | `/api/categories/{id}` | Delete category |
+| PATCH | `/api/categories/{id}/toggle-active` | Toggle category active |
+| POST | `/api/categories/reorder` | Reorder categories |
+| GET | `/api/countries` | List countries |
+| GET | `/api/products` | List products (filters/sorting) |
+| POST | `/api/products` | Create product |
+| GET | `/api/products/{id}` | Show product |
+| PUT | `/api/products/{id}` | Update product |
+| DELETE | `/api/products/{id}` | Delete product |
+| POST | `/api/products/bulk-delete` | Bulk delete products |
+| GET | `/api/products/export?format=csv` | Export products |
+| GET | `/api/orders` | List orders (filters/sorting) |
+| POST | `/api/orders` | Create order |
+| GET | `/api/orders/{id}` | Show order |
+| PUT | `/api/orders/{id}` | Update order |
+| DELETE | `/api/orders/{id}` | Delete order |
+| POST | `/api/orders/bulk-delete` | Bulk delete orders |
 
-## Main Endpoints (auth required)
+### Example: create an order
 
-### Dashboard
-- `GET /api/dashboard/revenue` - revenue for the last 7 days
-
-### Categories
-- `GET /api/categories`
-- `POST /api/categories`
-- `GET /api/categories/{id}`
-- `PUT /api/categories/{id}`
-- `DELETE /api/categories/{id}`
-- `PATCH /api/categories/{id}/toggle-active`
-- `POST /api/categories/reorder`
-
-Create category example:
-```json
-{
-  "name": "Electronics",
-  "slug": "electronics",
-  "is_active": true
-}
-```
-
-Reorder example:
-```json
-{
-  "categories": [
-    { "id": 1, "position": 1 },
-    { "id": 2, "position": 2 }
-  ]
-}
-```
-
-### Countries
-- `GET /api/countries`
-
-### Products
-- `GET /api/products`
-- `POST /api/products`
-- `GET /api/products/{id}`
-- `PUT /api/products/{id}`
-- `DELETE /api/products/{id}`
-- `POST /api/products/bulk-delete`
-- `GET /api/products/export?format=csv` (also supports `xlsx`, `pdf`)
-
-Product list filters/sorting (query params):
-- `search`, `category_id`, `country_id`, `price_from`, `price_to`
-- `sort_by` = `name|price|country`
-- `sort_dir` = `asc|desc`
-
-Create product example:
-```json
-{
-  "name": "Laptop",
-  "description": "<p>Simple laptop description</p>",
-  "price": 999.99,
-  "country_id": 1,
-  "category_ids": [1, 2]
-}
-```
-
-Bulk delete example:
-```json
-{
-  "ids": [1, 2, 3]
-}
-```
-
-### Orders
-- `GET /api/orders`
-- `POST /api/orders`
-- `GET /api/orders/{id}`
-- `PUT /api/orders/{id}`
-- `DELETE /api/orders/{id}`
-- `POST /api/orders/bulk-delete`
-
-Order list filters/sorting (query params):
-- `date_from`, `date_to`, `user`
-- `subtotal_from`, `subtotal_to`, `taxes_from`, `taxes_to`, `total_from`, `total_to`
-- `sort_by` = `order_date|subtotal|taxes|total`
-- `sort_dir` = `asc|desc`
-
-Create order example:
 ```json
 {
   "user_id": 2,
@@ -187,16 +150,28 @@ Create order example:
 }
 ```
 
-The API calculates `subtotal`, `taxes` (21%), and `total` automatically on the server.
+The API calculates `subtotal`, `taxes` (21%), and `total` automatically.
 
-## Seeded Data
+## Validation rules
 
-After `php artisan migrate --seed` you get:
-- Admin user: `admin@example.com` / `password`
-- Sample customer: `colleen@example.com` / `password`
-- Sample countries and categories
+- Category: name and slug are required; slug must be unique.
+- Product: name, price, and country are required; price must be numeric.
+- Order: customer, date, and at least one line are required; quantity must be at least 1.
+- Registration: `Password::defaults()` rules are used.
+
+## Project structure (main files)
+
+- `routes/web.php` - web routes
+- `routes/api.php` - API routes
+- `app/Http/Controllers` - web and API controllers
+- `app/Models` - Eloquent models
+- `resources/views` - Blade templates
+- `database/migrations` - database schema
+- `database/seeders` - sample data
+- `postman/` - Postman collection
 
 ## Notes
 
-- This is an API project (no Blade/Livewire UI). Use Postman to test the endpoints.
-- Validation follows the project requirements (required fields, unique category slug, numeric price, order must have at least one item with quantity >= 1).
+- Totals are always recalculated on the server when an order is saved.
+- Products and orders use soft deletes.
+- The default database is SQLite, so there is no separate database server to install.
