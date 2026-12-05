@@ -19,7 +19,10 @@ class CountrySeeder extends Seeder
         ];
 
         foreach ($countries as $country) {
-            Country::create($country);
+            Country::firstOrCreate(
+                ['short_code' => $country['short_code']],
+                ['name' => $country['name']]
+            );
         }
     }
 }

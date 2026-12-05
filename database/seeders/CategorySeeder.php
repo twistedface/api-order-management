@@ -13,12 +13,14 @@ class CategorySeeder extends Seeder
         $categories = ['Electronics', 'Clothing', 'Books', 'Home', 'Sports'];
 
         foreach ($categories as $index => $name) {
-            Category::create([
-                'name' => $name,
-                'slug' => Str::slug($name),
-                'is_active' => true,
-                'position' => $index + 1,
-            ]);
+            Category::firstOrCreate(
+                ['slug' => Str::slug($name)],
+                [
+                    'name' => $name,
+                    'is_active' => true,
+                    'position' => $index + 1,
+                ]
+            );
         }
     }
 }
